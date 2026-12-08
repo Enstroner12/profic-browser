@@ -1,226 +1,1146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profic - Private Search Engine</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap');
-        
-        body {
-            font-family: 'Inter', system-ui, sans-serif;
-        }
-        
-        .hero-bg {
-            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.85)), url('https://picsum.photos/id/1015/1920/1080') center/cover no-repeat;
-            min-height: 100vh;
-        }
-        
-        .search-input {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        
-        .search-input:focus {
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3);
-            transform: scale(1.02);
-        }
-        
-        .logo {
-            font-weight: 700;
-            letter-spacing: -0.05em;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profic – Private Search</title>
+
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline';
+    style-src 'self' 'unsafe-inline';
+    img-src 'self' data:;
+    font-src 'self';
+    connect-src 'self' https://api.open-meteo.com;
+    form-action https://search.brave.com https://duckduckgo.com https://www.startpage.com;
+    base-uri 'self';
+    object-src 'none';
+  ">
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface-2: #242836;
+      --text: #e8eaed;
+      --text-muted: #9aa0a6;
+      --accent: #4f8cff;
+      --accent-hover: #3b7af0;
+      --border: #2d3344;
+      --success: #34d399;
+      --danger: #f87171;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f5;
+      --text: #1a1d27;
+      --text-muted: #5f6368;
+      --accent: #1a73e8;
+      --accent-hover: #1557b0;
+      --border: #dadce0;
+      --shadow: 0 8px 32px rgba(0,0,0,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -0.03em;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .weather {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s;
+      font-size: 1.1rem;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+      max-width: 720px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 2.5rem;
+    }
+
+    .search-wrapper { width: 100%; margin-bottom: 2.5rem; }
+
+    .search-form {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-form:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+
+    .search-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 1rem 1.4rem;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
+
+    .search-form input::placeholder { color: var(--text-muted); }
+
+    .search-actions {
+      display: flex;
+      align-items: center;
+      padding-right: 0.5rem;
+      gap: 0.25rem;
+    }
+
+    .search-btn, .voice-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      transition: all 0.2s;
+    }
+
+    .search-btn:hover, .voice-btn:hover {
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+
+    .voice-btn.listening {
+      color: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .section-title {
+      width: 100%;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .shortcut {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .shortcut:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .shortcut-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+    }
+
+    .shortcut-name {
+      font-size: 0.8rem;
+      text-align: center;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shortcut.add {
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    .shortcut.add:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      margin: 0 0.6rem;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Notes Panel */
+    .notes-panel {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 320px;
+      max-height: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transform: translateY(20px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s;
+    }
+
+    .notes-panel.open {
+      transform: translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .notes-header button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .notes-body {
+      flex: 1;
+      padding: 0.8rem;
+    }
+
+    .notes-body textarea {
+      width: 100%;
+      height: 220px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: none;
+      outline: none;
+    }
+
+    .notes-body textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .notes-toggle {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      z-index: 49;
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s;
+    }
+
+    .notes-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      transition: transform 0.25s;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-label { font-size: 0.95rem; }
+    .setting-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--surface-2);
+      border-radius: 999px;
+      transition: 0.25s;
+      border: 1px solid var(--border);
+    }
+
+    .slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: white;
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    input:checked + .slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    select, .file-btn, input[type="color"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.4rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 32px;
+      padding: 2px;
+    }
+
+    .modal-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .btn:hover { background: var(--surface); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .add-form input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 1rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .add-form input:focus { border-color: var(--accent); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 500px) {
+      .shortcuts { grid-template-columns: repeat(3, 1fr); }
+      .notes-panel { width: calc(100% - 2rem); right: 1rem; left: 1rem; }
+    }
+  </style>
 </head>
-<body class="bg-black text-white hero-bg flex flex-col">
-    <!-- Top Navigation -->
-    <nav class="flex items-center justify-between px-8 py-5">
-        <div class="flex items-center gap-8">
-            <div onclick="window.location.reload()" class="flex items-center gap-3 cursor-pointer">
-                <div class="w-9 h-9 bg-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-lg">P</div>
-                <div>
-                    <span class="logo text-3xl tracking-tighter">Profic</span>
-                </div>
-            </div>
-            
-            <div class="hidden md:flex items-center gap-6 text-sm">
-                <a href="#" class="hover:text-blue-400 transition-colors">Search</a>
-                <a href="#" class="hover:text-blue-400 transition-colors">AI</a>
-                <a href="#" class="hover:text-blue-400 transition-colors">News</a>
-                <a href="#" class="hover:text-blue-400 transition-colors">Wallet</a>
-            </div>
-        </div>
-        
-        <div class="flex items-center gap-6">
-            <div class="flex items-center bg-white/10 backdrop-blur-md rounded-full px-4 py-1.5 text-sm">
-                <i class="fa-solid fa-shield-halved text-emerald-400 mr-2"></i>
-                <span class="text-emerald-400 font-medium">Protected</span>
-            </div>
-            
-            <button onclick="toggleMenu()" class="w-9 h-9 flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors">
-                <i class="fa-solid fa-bars text-xl"></i>
-            </button>
-        </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="flex-1 flex flex-col items-center justify-center px-6 -mt-12">
-        <div class="w-full max-w-2xl">
-            <!-- Logo -->
-            <div class="flex justify-center mb-10">
-                <div class="flex items-center gap-4">
-                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-3xl flex items-center justify-center shadow-2xl">
-                        <span class="text-5xl font-black tracking-tighter">P</span>
-                    </div>
-                    <div>
-                        <span class="logo text-7xl tracking-[-0.07em]">Profic</span>
-                        <p class="text-blue-400 text-sm font-medium tracking-widest -mt-1">PRIVATE • FAST • SECURE</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Search Bar -->
-            <div class="relative group">
-                <div class="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400">
-                    <i class="fa-solid fa-magnifying-glass text-2xl"></i>
-                </div>
-                <input 
-                    id="searchInput"
-                    type="text" 
-                    placeholder="Search the web privately..."
-                    class="search-input w-full bg-white/10 backdrop-blur-xl border border-white/20 focus:border-blue-500 rounded-3xl py-7 pl-16 pr-16 text-xl outline-none placeholder-gray-400"
-                    onkeydown="if(event.key === 'Enter') performSearch()">
-                
-                <div class="absolute right-6 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                    <button onclick="performSearch()" 
-                            class="bg-blue-600 hover:bg-blue-500 transition-colors text-white px-8 py-3 rounded-2xl font-medium flex items-center gap-2">
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Voice / Camera -->
-            <div class="flex justify-center gap-8 mt-6 text-gray-400">
-                <button onclick="fakeVoiceSearch()" class="flex flex-col items-center hover:text-white transition-colors">
-                    <div class="w-12 h-12 bg-white/10 hover:bg-white/20 rounded-2xl flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-microphone text-2xl"></i>
-                    </div>
-                    <span class="text-xs">Voice</span>
-                </button>
-                <button onclick="fakeImageSearch()" class="flex flex-col items-center hover:text-white transition-colors">
-                    <div class="w-12 h-12 bg-white/10 hover:bg-white/20 rounded-2xl flex items-center justify-center mb-2">
-                        <i class="fa-solid fa-camera text-2xl"></i>
-                    </div>
-                    <span class="text-xs">Image</span>
-                </button>
-            </div>
-
-            <!-- Quick Links -->
-            <div class="mt-16">
-                <p class="text-center text-gray-400 text-sm mb-6">Quick access</p>
-                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 max-w-3xl mx-auto">
-                    <a href="https://github.com" target="_blank" class="quick-tile">
-                        <div class="w-12 h-12 bg-gradient-to-br from-gray-700 to-black rounded-2xl flex items-center justify-center text-3xl mb-3">🐙</div>
-                        <p class="text-sm font-medium">GitHub</p>
-                    </a>
-                    <a href="https://youtube.com" target="_blank" class="quick-tile">
-                        <div class="w-12 h-12 bg-red-600 rounded-2xl flex items-center justify-center text-3xl mb-3">📺</div>
-                        <p class="text-sm font-medium">YouTube</p>
-                    </a>
-                    <a href="https://gmail.com" target="_blank" class="quick-tile">
-                        <div class="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center text-3xl mb-3">✉️</div>
-                        <p class="text-sm font-medium">Gmail</p>
-                    </a>
-                    <a href="https://reddit.com" target="_blank" class="quick-tile">
-                        <div class="w-12 h-12 bg-orange-600 rounded-2xl flex items-center justify-center text-3xl mb-3">📌</div>
-                        <p class="text-sm font-medium">Reddit</p>
-                    </a>
-                    <a href="https://twitter.com" target="_blank" class="quick-tile">
-                        <div class="w-12 h-12 bg-black rounded-2xl flex items-center justify-center text-3xl mb-3">𝕏</div>
-                        <p class="text-sm font-medium">X</p>
-                    </a>
-                    <a href="#" onclick="addNewShortcut()" class="quick-tile border border-dashed border-white/30 hover:border-white/50">
-                        <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-3xl mb-3">+</div>
-                        <p class="text-sm font-medium text-gray-400">Add</p>
-                    </a>
-                </div>
-            </div>
-        </div>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-icon">P</div>
+      <span>Profic</span>
     </div>
 
-    <!-- Footer -->
-    <footer class="py-6 px-8 text-sm text-gray-400 flex flex-col md:flex-row justify-between items-center gap-4 border-t border-white/10">
-        <div class="flex gap-6">
-            <a href="#" class="hover:text-white transition-colors">Settings</a>
-            <a href="#" class="hover:text-white transition-colors">Privacy</a>
-            <a href="#" class="hover:text-white transition-colors">Help</a>
-        </div>
-        
-        <div class="flex items-center gap-2">
-            <span class="text-emerald-400">●</span>
-            <span>Profic is privacy-first</span>
-        </div>
-        
-        <div class="text-xs">
-            Made with ❤️ for privacy
-        </div>
-    </footer>
+    <div class="header-right">
+      <div class="weather" id="weather" title="Click to refresh">--°</div>
+      <div class="clock" id="clock">00:00</div>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+    </div>
+  </header>
 
-    <!-- Mobile Bottom Bar -->
-    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-black/80 backdrop-blur-lg border-t border-white/10 py-3 px-6 flex justify-around text-2xl">
-        <i class="fa-solid fa-house"></i>
-        <i class="fa-solid fa-compass"></i>
-        <i class="fa-solid fa-bookmark"></i>
-        <i class="fa-solid fa-history"></i>
+  <main>
+    <p class="tagline">Private • Fast • Secure</p>
+
+    <div class="search-wrapper">
+      <form class="search-form" id="searchForm" method="get">
+        <input
+          type="search"
+          name="q"
+          id="searchInput"
+          placeholder="Search privately…"
+          autocomplete="off"
+          autofocus
+        />
+        <div class="search-actions">
+          <button type="button" class="voice-btn" id="voiceBtn" title="Voice search">🎤</button>
+          <button type="submit" class="search-btn" title="Search">🔍</button>
+        </div>
+      </form>
     </div>
 
-    <script>
-        function performSearch() {
-            const query = document.getElementById('searchInput').value.trim();
-            if (query) {
-                window.open(`https://search.brave.com/search?q=${encodeURIComponent(query)}`, '_blank');
-            }
-        }
-        
-        function fakeVoiceSearch() {
-            alert("🎙️ Voice search activated!\n\n(Simulated - speak your query in a real browser extension)");
-        }
-        
-        function fakeImageSearch() {
-            alert("📸 Image search ready!\n\nUpload or drag an image to search");
-        }
-        
-        function toggleMenu() {
-            alert("Profic Menu:\n\n• New Tab\n• History\n• Downloads\n• Bookmarks\n• Settings\n• Brave Rewards (simulated)");
-        }
-        
-        function addNewShortcut() {
-            const name = prompt("Shortcut name:");
-            if (name) {
-                alert(`Shortcut "${name}" would be added here in a real Profic browser.`);
-            }
-        }
-        
-        // Keyboard shortcuts
-        document.addEventListener('keydown', function(e) {
-            if (e.key === '/' && document.getElementById('searchInput') !== document.activeElement) {
-                e.preventDefault();
-                document.getElementById('searchInput').focus();
-            }
-        });
-        
-        // Tailwind script already loaded via CDN
-        
-        // Random motivational quote on load
-        window.onload = function() {
-            const quotes = [
-                "Privacy is power.",
-                "Search without being tracked.",
-                "Your data stays yours."
-            ];
-            console.log("%c" + quotes[Math.floor(Math.random()*quotes.length)], "color: #60a5fa; font-style: italic;");
+    <p class="section-title">Quick access</p>
+    <div class="shortcuts" id="shortcuts"></div>
+  </main>
+
+  <footer>
+    <div class="badge">● Fully local • No tracking</div>
+    <div>
+      <a href="#" id="privacyLink">Privacy</a>
+      <a href="#" id="helpLink">Help</a>
+    </div>
+    <p style="margin-top:0.8rem">Made with ❤️ for privacy</p>
+  </footer>
+
+  <!-- Notes Toggle Button -->
+  <button class="notes-toggle" id="notesToggle" title="Quick Notes">📝</button>
+
+  <!-- Notes Panel -->
+  <div class="notes-panel" id="notesPanel">
+    <div class="notes-header">
+      <span>Quick Notes</span>
+      <button id="closeNotes">✕</button>
+    </div>
+    <div class="notes-body">
+      <textarea id="notesArea" placeholder="Write anything… (auto-saves)"></textarea>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <h2>Settings</h2>
+
+      <!-- Search Engine -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Search Engine</div>
+          <div class="setting-desc">Choose your private search provider</div>
+        </div>
+        <select id="engineSelect">
+          <option value="brave">Brave Search</option>
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="startpage">Startpage</option>
+        </select>
+      </div>
+
+      <!-- Accent Color -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Accent Color</div>
+          <div class="setting-desc">Customize the highlight color</div>
+        </div>
+        <input type="color" id="accentColor" value="#4f8cff" />
+      </div>
+
+      <!-- Theme -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Dark Mode</div>
+          <div class="setting-desc">Toggle between dark and light theme</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="themeToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- New Tab -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Open search in new tab</div>
+          <div class="setting-desc">Results open in a new tab when enabled</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="newTabToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Weather -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Show Weather</div>
+          <div class="setting-desc">Uses Open-Meteo (privacy-friendly)</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="weatherToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Export / Import -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Shortcuts Backup</div>
+          <div class="setting-desc">Export or import your shortcuts as JSON</div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn" id="exportBtn">Export</button>
+          <label class="btn" style="cursor:pointer;">
+            Import
+            <input type="file" id="importInput" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Clear -->
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Clear all shortcuts</div>
+          <div class="setting-desc">Remove every custom shortcut</div>
+        </div>
+        <button class="btn btn-danger" id="clearShortcuts">Clear</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="closeModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <h2>Add Shortcut</h2>
+      <div class="add-form">
+        <input type="text" id="shortcutName" placeholder="Name (e.g. GitHub)" maxlength="20" />
+        <input type="url" id="shortcutUrl" placeholder="https://example.com" />
+        <input type="text" id="shortcutIcon" placeholder="Icon (emoji, e.g. 🐙)" maxlength="2" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="cancelAdd">Cancel</button>
+        <button class="btn btn-primary" id="saveShortcut">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Constants =====
+    const ENGINES = {
+      brave: { name: "Brave Search", action: "https://search.brave.com/search", param: "q" },
+      duckduckgo: { name: "DuckDuckGo", action: "https://duckduckgo.com/", param: "q" },
+      startpage: { name: "Startpage", action: "https://www.startpage.com/sp/search", param: "query" }
+    };
+
+    const DEFAULT_SHORTCUTS = [
+      { name: "GitHub", url: "https://github.com", icon: "🐙" },
+      { name: "YouTube", url: "https://youtube.com", icon: "📺" },
+      { name: "Gmail", url: "https://mail.google.com", icon: "✉️" },
+      { name: "Reddit", url: "https://reddit.com", icon: "📌" },
+      { name: "X", url: "https://x.com", icon: "𝕏" }
+    ];
+
+    // ===== State =====
+    let shortcuts = JSON.parse(localStorage.getItem("profic_shortcuts")) || DEFAULT_SHORTCUTS;
+    let openInNewTab = localStorage.getItem("profic_newtab") === "true";
+    let isDark = localStorage.getItem("profic_theme") !== "light";
+    let engine = localStorage.getItem("profic_engine") || "brave";
+    let weatherEnabled = localStorage.getItem("profic_weather") === "true";
+    let weatherCoords = JSON.parse(localStorage.getItem("profic_weather_coords") || "null");
+    let accent = localStorage.getItem("profic_accent") || "#4f8cff";
+    let notes = localStorage.getItem("profic_notes") || "";
+
+    // ===== DOM =====
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const shortcutsEl = document.getElementById("shortcuts");
+    const clockEl = document.getElementById("clock");
+    const weatherEl = document.getElementById("weather");
+    const themeBtn = document.getElementById("themeBtn");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const modal = document.getElementById("modal");
+    const addModal = document.getElementById("addModal");
+    const themeToggle = document.getElementById("themeToggle");
+    const newTabToggle = document.getElementById("newTabToggle");
+    const weatherToggle = document.getElementById("weatherToggle");
+    const engineSelect = document.getElementById("engineSelect");
+    const accentColor = document.getElementById("accentColor");
+    const notesToggle = document.getElementById("notesToggle");
+    const notesPanel = document.getElementById("notesPanel");
+    const notesArea = document.getElementById("notesArea");
+
+    // ===== Theme & Accent =====
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      themeBtn.textContent = isDark ? "🌙" : "☀️";
+      themeToggle.checked = isDark;
+      localStorage.setItem("profic_theme", isDark ? "dark" : "light");
+    }
+
+    function applyAccent() {
+      document.documentElement.style.setProperty("--accent", accent);
+      // Generate a slightly darker hover color
+      document.documentElement.style.setProperty("--accent-hover", accent);
+      accentColor.value = accent;
+      localStorage.setItem("profic_accent", accent);
+    }
+
+    themeBtn.addEventListener("click", () => {
+      isDark = !isDark;
+      applyTheme();
+    });
+
+    themeToggle.addEventListener("change", () => {
+      isDark = themeToggle.checked;
+      applyTheme();
+    });
+
+    accentColor.addEventListener("input", () => {
+      accent = accentColor.value;
+      applyAccent();
+    });
+
+    // ===== Search Engine =====
+    function applyEngine() {
+      const e = ENGINES[engine];
+      searchForm.action = e.action;
+      searchInput.name = e.param;
+      engineSelect.value = engine;
+      localStorage.setItem("profic_engine", engine);
+      searchInput.placeholder = `Search with ${e.name}…`;
+    }
+
+    engineSelect.addEventListener("change", () => {
+      engine = engineSelect.value;
+      applyEngine();
+    });
+
+    // ===== New Tab =====
+    function applyNewTab() {
+      newTabToggle.checked = openInNewTab;
+      localStorage.setItem("profic_newtab", openInNewTab);
+      if (openInNewTab) {
+        searchForm.setAttribute("target", "_blank");
+      } else {
+        searchForm.removeAttribute("target");
+      }
+    }
+
+    newTabToggle.addEventListener("change", () => {
+      openInNewTab = newTabToggle.checked;
+      applyNewTab();
+    });
+
+    // ===== Clock =====
+    function updateClock() {
+      const now = new Date();
+      clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // ===== Weather =====
+    async function fetchWeather(lat, lon) {
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const code = data.current.weather_code;
+
+        const icons = {
+          0: "☀️", 1: "🌤️", 2: "⛅", 3: "☁️",
+          45: "🌫️", 48: "🌫️",
+          51: "🌦️", 53: "🌦️", 55: "🌧️",
+          61: "🌧️", 63: "🌧️", 65: "🌧️",
+          71: "🌨️", 73: "🌨️", 75: "❄️",
+          80: "🌦️", 81: "🌧️", 82: "⛈️",
+          95: "⛈️", 96: "⛈️", 99: "⛈️"
         };
-    </script>
+
+        weatherEl.textContent = `${icons[code] || "🌡️"} ${temp}°`;
+        weatherEl.style.display = "flex";
+      } catch (err) {
+        weatherEl.textContent = "Weather unavailable";
+      }
+    }
+
+    function enableWeather() {
+      if (!weatherEnabled) {
+        weatherEl.style.display = "none";
+        return;
+      }
+
+      if (weatherCoords) {
+        fetchWeather(weatherCoords.lat, weatherCoords.lon);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        weatherEl.textContent = "Geo not supported";
+        return;
+      }
+
+      weatherEl.textContent = "Locating…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          weatherCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          localStorage.setItem("profic_weather_coords", JSON.stringify(weatherCoords));
+          fetchWeather(weatherCoords.lat, weatherCoords.lon);
+        },
+        () => { weatherEl.textContent = "Location denied"; },
+        { timeout: 8000 }
+      );
+    }
+
+    weatherToggle.addEventListener("change", () => {
+      weatherEnabled = weatherToggle.checked;
+      localStorage.setItem("profic_weather", weatherEnabled);
+      if (!weatherEnabled) {
+        weatherEl.style.display = "none";
+        weatherCoords = null;
+        localStorage.removeItem("profic_weather_coords");
+      } else {
+        enableWeather();
+      }
+    });
+
+    weatherEl.addEventListener("click", () => {
+      if (weatherEnabled) enableWeather();
+    });
+
+    // ===== Notes =====
+    notesArea.value = notes;
+
+    notesArea.addEventListener("input", () => {
+      notes = notesArea.value;
+      localStorage.setItem("profic_notes", notes);
+    });
+
+    notesToggle.addEventListener("click", () => {
+      notesPanel.classList.toggle("open");
+    });
+
+    document.getElementById("closeNotes").addEventListener("click", () => {
+      notesPanel.classList.remove("open");
+    });
+
+    // ===== Shortcuts =====
+    function saveShortcuts() {
+      localStorage.setItem("profic_shortcuts", JSON.stringify(shortcuts));
+    }
+
+    function renderShortcuts() {
+      shortcutsEl.innerHTML = "";
+
+      shortcuts.forEach((s, i) => {
+        const a = document.createElement("a");
+        a.className = "shortcut";
+        a.href = s.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `
+          <div class="shortcut-icon">${s.icon || "🔗"}</div>
+          <div class="shortcut-name">${s.name}</div>
+        `;
+        a.title = "Right-click to remove";
+        a.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          if (confirm(`Remove "${s.name}"?`)) {
+            shortcuts.splice(i, 1);
+            saveShortcuts();
+            renderShortcuts();
+          }
+        });
+        shortcutsEl.appendChild(a);
+      });
+
+      const add = document.createElement("button");
+      add.className = "shortcut add";
+      add.innerHTML = `
+        <div class="shortcut-icon">+</div>
+        <div class="shortcut-name">Add</div>
+      `;
+      add.addEventListener("click", () => {
+        document.getElementById("shortcutName").value = "";
+        document.getElementById("shortcutUrl").value = "";
+        document.getElementById("shortcutIcon").value = "";
+        addModal.classList.add("open");
+      });
+      shortcutsEl.appendChild(add);
+    }
+
+    document.getElementById("saveShortcut").addEventListener("click", () => {
+      const name = document.getElementById("shortcutName").value.trim();
+      let url = document.getElementById("shortcutUrl").value.trim();
+      const icon = document.getElementById("shortcutIcon").value.trim() || "🔗";
+
+      if (!name || !url) {
+        alert("Please fill name and URL");
+        return;
+      }
+      if (!url.startsWith("http")) url = "https://" + url;
+
+      shortcuts.push({ name, url, icon });
+      saveShortcuts();
+      renderShortcuts();
+      addModal.classList.remove("open");
+    });
+
+    document.getElementById("cancelAdd").addEventListener("click", () => {
+      addModal.classList.remove("open");
+    });
+
+    document.getElementById("clearShortcuts").addEventListener("click", () => {
+      if (confirm("Clear all shortcuts? This cannot be undone.")) {
+        shortcuts = [];
+        saveShortcuts();
+        renderShortcuts();
+      }
+    });
+
+    // ===== Export / Import =====
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const data = JSON.stringify(shortcuts, null, 2);
+      const blob = new Blob([data], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "profic-shortcuts.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!Array.isArray(imported)) throw new Error("Invalid format");
+
+          if (confirm(`Import ${imported.length} shortcuts? This will replace your current ones.`)) {
+            shortcuts = imported;
+            saveShortcuts();
+            renderShortcuts();
+            alert("Shortcuts imported successfully!");
+          }
+        } catch (err) {
+          alert("Invalid JSON file");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // ===== Voice Search =====
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = navigator.language || "en-US";
+
+      recognition.onstart = () => voiceBtn.classList.add("listening");
+      recognition.onend = () => voiceBtn.classList.remove("listening");
+      recognition.onerror = () => voiceBtn.classList.remove("listening");
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        searchInput.value = transcript;
+        searchForm.submit();
+      };
+
+      voiceBtn.addEventListener("click", () => {
+        if (voiceBtn.classList.contains("listening")) {
+          recognition.stop();
+        } else {
+          recognition.start();
+        }
+      });
+    } else {
+      voiceBtn.style.opacity = "0.4";
+      voiceBtn.title = "Voice search not supported in this browser";
+    }
+
+    // ===== Modal Controls =====
+    settingsBtn.addEventListener("click", () => {
+      weatherToggle.checked = weatherEnabled;
+      modal.classList.add("open");
+    });
+
+    document.getElementById("closeModal").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+    addModal.addEventListener("click", (e) => {
+      if (e.target === addModal) addModal.classList.remove("open");
+    });
+
+    // Privacy & Help
+    document.getElementById("privacyLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(
+        "Privacy Policy\n\n" +
+        "• Everything stays in your browser (localStorage)\n" +
+        "• No analytics, no cookies, no tracking\n" +
+        "• Weather uses Open-Meteo (no API key)\n" +
+        "• Search goes directly to the engine you choose\n" +
+        "• No third-party scripts or fonts are loaded"
+      );
+    });
+
+    document.getElementById("helpLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      alert(
+        "Keyboard Shortcuts\n\n" +
+        "/     → Focus search\n" +
+        "Esc   → Close modals / notes\n\n" +
+        "Right-click a shortcut to delete it.\n" +
+        "Click the 📝 button for quick notes."
+      );
+    });
+
+    // Keyboard
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput && document.activeElement !== notesArea) {
+        e.preventDefault();
+        searchInput.focus();
+      }
+      if (e.key === "Escape") {
+        modal.classList.remove("open");
+        addModal.classList.remove("open");
+        notesPanel.classList.remove("open");
+      }
+    });
+
+    // ===== Init =====
+    applyTheme();
+    applyAccent();
+    applyEngine();
+    applyNewTab();
+    renderShortcuts();
+    weatherToggle.checked = weatherEnabled;
+    if (weatherEnabled) enableWeather();
+  </script>
 </body>
 </html>
